@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sandarshan: AI interview practice studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4f1;--card:#fff;--ink:#10302d;--mute:#56706c;--line:#cbdcd6;--gold:#f2a81d;--stage:#0f3b37}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1c1b;--card:#132a28;--ink:#e7f3ef;--mute:#93b0aa;--line:#28453f;--stage:#071413}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:20px}h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;margin:0 0 10px}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:18px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px;min-width:0}
+label{display:block;margin:8px 0 2px;color:var(--mute)}input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=checkbox]{width:auto}button{font:600 14px system-ui;padding:10px 16px;border-radius:30px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer;margin:8px 6px 0 0}
+button.go{background:var(--gold);border-color:var(--gold);color:#10302d}button:focus-visible{outline:3px solid var(--gold)}
+.stage{background:var(--stage);color:#fff;border-radius:12px;padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bars i{display:inline-block;width:5px;height:8px;margin:2px;background:var(--gold);border-radius:4px}.talk i{animation:t .6s infinite alternate}.talk i:nth-child(even){animation-delay:.3s}@keyframes t{to{height:34px}}
+@media(prefers-reduced-motion:reduce){.talk i{animation:none;height:22px}}
+video{width:190px;border-radius:10px;transform:scaleX(-1);display:none}
+#chat{height:300px;overflow:auto;margin:12px 0}.m{padding:10px 14px;border-radius:14px;margin:8px 0;max-width:85%;background:var(--bg);white-space:pre-wrap}.me{margin-left:auto;border:1px solid var(--gold)}
+.stats{display:flex;gap:24px;flex-wrap:wrap}.stats b{font:800 2.2rem 'Bricolage Grotesque';display:block}
+.bar{height:9px;background:var(--line);border-radius:9px}.bar span{display:block;height:100%;background:var(--gold);border-radius:9px}
+.hist{display:flex;gap:6px;align-items:flex-end;height:90px}.hist span{flex:1;max-width:34px;background:var(--gold);border-radius:4px 4px 0 0}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}
+body{background-image:radial-gradient(var(--line) 1.5px,transparent 1.5px);background-size:26px 26px}
+header{background:var(--stage);color:#fff;border-radius:0 0 48px 48px;border-bottom:8px solid var(--gold);padding:36px 28px}
+#pass{display:inline-block;background:var(--gold);color:#10302d;padding:12px 22px;border:2px dashed #10302d;border-radius:10px;font-weight:700;transform:rotate(-1deg)}
+section{border-width:2px;box-shadow:7px 7px 0 var(--line)}.stage{border:3px solid var(--gold);min-height:130px}
+.stage::before{content:'🎙️';font-size:2.4rem;background:#fff2;border-radius:50%;padding:12px}
+#lock{display:none;position:fixed;inset:0;z-index:9;background:#071413;color:#fff;place-content:center;text-align:center;padding:24px}
+#lock button{color:#10302d}#req{list-style:none;padding:0}#clock{color:var(--gold)}
+</style></head><body>
+<header><h1>Sandarshan<br>Practise the interview before it counts.</h1>
+<p>Text answers, resume-based questions, a voice interviewer with camera, and a report on what to fix.</p><div id="pass"></div></header>
+<main><div class="grid"><div>
+<section><h2>Set up your interview</h2>
+<label for="type">I am a</label><select id="type"><option value="candidate">Job candidate</option><option value="student">BE student</option></select><label for="cat" id="catl">Field</label><select id="cat"></select>
+<label for="role">Role (pick or type any)</label><input id="role" list="roles"><datalist id="roles"></datalist>
+<label for="co">Company (pick or type any)</label><input id="co" list="cos"><datalist id="cos"></datalist>
+<label for="lang">Interview language</label><select id="lang"></select>
+<label for="round">Interview round</label><select id="round"><option>Mixed</option><option>Technical</option><option>HR</option></select>
+<label for="count">Number of questions</label><select id="count"><option>5</option><option>6</option><option>8</option></select>
+<label for="time">Seconds per answer</label><select id="time"><option>90</option><option selected>120</option><option>180</option></select>
+<label for="strict">Strictness</label><select id="strict"><option value="25">Easy</option><option value="40" selected>Standard</option><option value="70">Strict</option></select>
+<label for="pitch">Voice pitch</label><input type="range" id="pitch" min="0.8" max="1.8" step="0.05" value="1.35"></section>
+<section><h2>Phase 2: Your resume (required)</h2>
+<input type="file" id="file" accept=".pdf,.docx,.txt" aria-label="Upload resume">
+<p id="rs" aria-live="polite">PDF, DOCX or TXT. It is read in your browser and not uploaded.</p><ul id="req"></ul></section>
+</div><div>
+<section><h2>Phases 1 and 3: Interview room</h2>
+<div class="stage"><video id="vid" autoplay muted playsinline></video><div><strong>Arjun, your interviewer</strong><div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="note" aria-live="polite">Press Start when ready.</small></div></div>
+<label><input type="checkbox" id="voice" checked> Male voice reads questions</label>
+<label><input type="checkbox" id="cam"> Camera interview</label>
+<button class="go" id="start">Start interview</button>
+<p>Interview rules: stay in full screen and do not switch tabs or apps. The third time ends the interview. Copy and paste are off.</p><b id="clock"></b><div id="chat" aria-live="polite"></div>
+<textarea id="ans" rows="4" placeholder="Type your answer, or press Speak" aria-label="Your answer"></textarea>
+<button class="go" id="send">Send answer</button><button id="mic">Speak</button><button id="rep">Repeat question</button><button id="end">Finish and get report</button></section>
+</div></div>
+<section><h2>Phase 4: Feedback and dashboard</h2><div id="dash"></div><div id="report"></div><button id="clear">Clear history</button></section>
+</main><div id="lock"><div><h2>You left the interview</h2><p id="why"></p><button class="go" id="back">Return to interview</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'), list=s=>s.split(',');
+// field: [roles, companies, skills]
+const D={
+"Software":["Frontend Developer,Backend Developer,Full Stack Developer,Mobile Developer,QA Engineer,Game Developer,Embedded Developer","Google,Microsoft,Amazon,Meta,Apple,Flipkart,Infosys,TCS,Wipro,HCLTech,Accenture,Zoho,Freshworks,PhonePe,Swiggy,Razorpay,Atlassian,Adobe,Oracle,SAP","javascript,java,python,react,node,sql,api,git,testing,html,css,c++"],
+"Data and AI":["Data Analyst,Data Scientist,Data Engineer,ML Engineer,AI Researcher,BI Developer","Google,Microsoft,Amazon,NVIDIA,OpenAI,Anthropic,Databricks,Snowflake,Fractal,Mu Sigma,Tiger Analytics,LatentView,IBM,Walmart","python,sql,statistics,machine learning,tableau,power bi,excel,spark,deep learning"],
+"Cloud and Security":["Cloud Engineer,DevOps Engineer,Cybersecurity Analyst,Network Engineer,SRE,System Administrator","AWS,Microsoft,Google Cloud,Cisco,IBM,Palo Alto Networks,CrowdStrike,Infosys,TCS,Wipro,Red Hat","linux,aws,azure,docker,kubernetes,network,security,terraform,firewall"],
+"Design and Product":["UI/UX Designer,Graphic Designer,Product Designer,Product Manager,Project Manager,Business Analyst,Scrum Master","Google,Microsoft,Adobe,Figma,Flipkart,CRED,Zomato,Swiggy,Meesho,Atlassian,Canva","figma,research,prototype,roadmap,agile,stakeholder,user,metrics,design"],
+"Finance":["Accountant,Financial Analyst,Investment Banker,Auditor,Risk Analyst,Bank PO","Deloitte,PwC,EY,KPMG,Goldman Sachs,JPMorgan,Morgan Stanley,HDFC Bank,ICICI Bank,SBI,Axis Bank,Zerodha","excel,accounting,tally,valuation,audit,tax,gst,risk,modelling"],
+"Marketing and Sales":["Digital Marketer,Content Writer,SEO Specialist,Sales Executive,Customer Success Manager,Brand Manager","Hindustan Unilever,P&G,Nestlé,ITC,Ogilvy,Dentsu,HubSpot,Salesforce,Asian Paints,Titan","seo,campaign,content,crm,sales,analytics,brand,negotiation,social media"],
+"HR and Operations":["HR Executive,Recruiter,Operations Manager,Supply Chain Analyst,Customer Support,BPO Associate","Genpact,Concentrix,Teleperformance,Amazon,Flipkart,Delhivery,Maersk,DHL,Accenture,Randstad","recruitment,communication,excel,process,inventory,logistics,onboarding,customer"],
+"Healthcare":["Nurse,Pharmacist,Doctor,Lab Technician,Clinical Research Associate,Medical Coder","Apollo,Fortis,Manipal Hospitals,Narayana Health,Biocon,Cipla,Dr. Reddy's,Sun Pharma,IQVIA","patient,clinical,pharmacy,safety,diagnosis,coding,care,records"],
+"Core Engineering":["Mechanical Engineer,Civil Engineer,Electrical Engineer,Electronics Engineer,Automobile Engineer,Chemical Engineer","L&T,Tata Motors,Mahindra,Bosch,Siemens,ABB,BHEL,ISRO,HAL,Reliance,Maruti Suzuki,Texas Instruments","autocad,solidworks,matlab,design,plc,circuit,quality,safety,manufacturing"],
+"Education and Public":["Teacher,Lecturer,Counsellor,Lawyer,Journalist,Civil Services Aspirant","BYJU'S,Physics Wallah,Unacademy,Kendriya Vidyalaya,The Hindu,Times Group,UPSC,KPSC","lesson,student,research,law,writing,policy,communication,assessment"]};
+// language: [code, intro, skill, challenge, why]
+const L={
+English:["en-IN","Tell me about yourself and why you want to be a {r}.","Describe how you have used {s}. What was the result?","Tell me about a difficult problem you solved.","Why do you want to join {c}?"],
+"ಕನ್ನಡ":["kn-IN","ನಿಮ್ಮ ಬಗ್ಗೆ ಮತ್ತು ನೀವು {r} ಆಗಲು ಬಯಸುವ ಕಾರಣವನ್ನು ತಿಳಿಸಿ.","ನೀವು {s} ಅನ್ನು ಹೇಗೆ ಬಳಸಿದ್ದೀರಿ? ಫಲಿತಾಂಶ ಏನು?","ನೀವು ಪರಿಹರಿಸಿದ ಕಠಿಣ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ.","ನೀವು {c} ಸೇರಲು ಏಕೆ ಬಯಸುತ್ತೀರಿ?"],
+"తెలుగు":["te-IN","మీ గురించి, మీరు {r} ఎందుకు కావాలనుకుంటున్నారో చెప్పండి.","మీరు {s} ఎలా ఉపయోగించారు? ఫలితం ఏమిటి?","మీరు పరిష్కరించిన కష్టమైన సమస్యను వివరించండి.","మీరు {c} లో ఎందుకు చేరాలనుకుంటున్నారు?"],
+"हिन्दी":["hi-IN","अपने बारे में बताइए और आप {r} क्यों बनना चाहते हैं?","आपने {s} का उपयोग कैसे किया है? परिणाम क्या रहा?","किसी कठिन समस्या के बारे में बताइए जिसे आपने हल किया।","आप {c} में क्यों शामिल होना चाहते हैं?"],
+"தமிழ்":["ta-IN","உங்களைப் பற்றியும், ஏன் {r} ஆக விரும்புகிறீர்கள் என்றும் சொல்லுங்கள்.","{s} எப்படிப் பயன்படுத்தினீர்கள்? விளைவு என்ன?","நீங்கள் தீர்த்த ஒரு கடினமான சிக்கலை விளக்குங்கள்.","ஏன் {c} நிறுவனத்தில் சேர விரும்புகிறீர்கள்?"],
+"മലയാളം":["ml-IN","നിങ്ങളെക്കുറിച്ചും എന്തുകൊണ്ട് {r} ആകണം എന്നും പറയൂ.","നിങ്ങൾ {s} എങ്ങനെ ഉപയോഗിച്ചു? ഫലം എന്തായിരുന്നു?","നിങ്ങൾ പരിഹരിച്ച ഒരു പ്രയാസമുള്ള പ്രശ്നം വിവരിക്കൂ.","എന്തുകൊണ്ട് {c}-ൽ ചേരണം?"]};
+let resume="",qs=[],log=[],i=0,stream,rec,timer,cam={n:0,dark:0,move:0},last;
+const X={
+"ಕನ್ನಡ":["ನಿಮ್ಮ ಸಾಮರ್ಥ್ಯ ಮತ್ತು ದೌರ್ಬಲ್ಯಗಳೇನು?","ಐದು ವರ್ಷಗಳ ನಂತರ ನೀವು ಎಲ್ಲಿರಲು ಬಯಸುತ್ತೀರಿ?","ನಿಮ್ಮ ಒಂದು ಪ್ರಾಜೆಕ್ಟ್ ಮತ್ತು ಅದರಲ್ಲಿ ನಿಮ್ಮ ಪಾತ್ರವನ್ನು ವಿವರಿಸಿ."],
+"తెలుగు":["మీ బలాలు, బలహీనతలు ఏమిటి?","ఐదేళ్ల తర్వాత మీరు ఏ స్థాయిలో ఉండాలనుకుంటున్నారు?","మీ ఒక ప్రాజెక్ట్ మరియు అందులో మీ పాత్రను వివరించండి."],
+"हिन्दी":["आपकी खूबियाँ और कमज़ोरियाँ क्या हैं?","पाँच साल बाद आप खुद को कहाँ देखते हैं?","अपने किसी एक प्रोजेक्ट और उसमें अपनी भूमिका के बारे में बताइए।"],
+"தமிழ்":["உங்கள் பலம் மற்றும் பலவீனம் என்ன?","ஐந்து ஆண்டுகளில் நீங்கள் எங்கே இருக்க விரும்புகிறீர்கள்?","உங்கள் ஒரு திட்டத்தையும் அதில் உங்கள் பங்கையும் விளக்குங்கள்."],
+"മലയാളം":["നിങ്ങളുടെ ശക്തിയും ദൗർബല്യവും എന്താണ്?","അഞ്ച് വർഷത്തിന് ശേഷം നിങ്ങൾ എവിടെ എത്താൻ ആഗ്രഹിക്കുന്നു?","നിങ്ങളുടെ ഒരു പ്രോജക്റ്റും അതിലെ പങ്കും വിവരിക്കൂ."],
+English:["What are your strengths and weaknesses?","Where do you see yourself in five years?","Explain one of your projects and your role in it."]};
+Object.keys(X).forEach(k=>L[k].push(...X[k]));
+const more={"Software":"Blockchain Developer,AR/VR Developer,Solutions Architect,Technical Writer,DevRel Engineer","Data and AI":"Prompt Engineer,MLOps Engineer,Computer Vision Engineer,NLP Engineer,Statistician","Cloud and Security":"Ethical Hacker,SOC Analyst,Database Administrator,IT Support Engineer","Design and Product":"Motion Designer,Interior Designer,UX Researcher,Program Manager","Finance":"Actuary,Company Secretary,Tax Consultant,Credit Analyst,Insurance Advisor","Healthcare":"Physiotherapist,Radiographer,Dietitian,Dentist"};
+Object.entries(more).forEach(([k,v])=>D[k][0]+=','+v);
+Object.assign(D,{
+"Hospitality and Aviation":["Hotel Manager,Chef,Cabin Crew,Ground Staff,Travel Consultant,Event Manager","Taj Hotels,ITC Hotels,Oberoi,Marriott,IndiGo,Air India,Akasa Air,MakeMyTrip","customer,service,safety,communication,booking,hygiene,planning,team"],
+"Media and Creative":["Video Editor,Animator,Photographer,Social Media Manager,Public Relations Officer,Film Production Assistant","Netflix,JioStar,Zee,Sony,Prime Focus,Ogilvy,Toonz","editing,story,premiere,animation,content,brand,social media,planning"],
+"Government and Banking":["Bank Clerk,SSC Officer,Railway Officer,Defence Officer,Police Sub Inspector,PSU Engineer","SBI,RBI,Indian Railways,Indian Army,ONGC,NTPC,ISRO,DRDO","policy,current affairs,reasoning,leadership,communication,integrity,service,law"]});
+const C={it:"TCS,Infosys,Wipro,HCLTech,Accenture,Cognizant,Capgemini,Google,Microsoft,Amazon,Zoho,Bosch",ec:"Intel,Texas Instruments,Qualcomm,NVIDIA,Samsung,Bosch,BEL,ISRO,Siemens",me:"Tata Motors,Mahindra,L&T,Bosch,Toyota Kirloskar,HAL,ISRO,TVS,Ashok Leyland",cv:"L&T,Shapoorji Pallonji,Sobha,Prestige,AECOM,Jacobs,NHAI,BMRCL",pr:"Reliance,ONGC,IOCL,Biocon,Asian Paints,Tata Steel,JSW,Vedanta,UPL"};
+const B={};
+`Computer Science (CSE)|it|python,java,dsa,sql,operating system,network,oop,git
+Information Science (ISE)|it|java,python,dsa,sql,web,cloud,network,git
+AI and Machine Learning|it|python,machine learning,deep learning,statistics,sql,dsa,nlp,cloud
+AI and Data Science|it|python,sql,statistics,machine learning,visualisation,excel,spark,dsa
+Data Science|it|python,sql,statistics,machine learning,tableau,pandas,dsa
+Cyber Security|it|network,linux,cryptography,security,python,firewall,cloud
+Internet of Things|ec|iot,sensors,arduino,python,embedded,network,cloud
+CS and Business Systems|it|java,sql,analytics,dsa,agile,finance,python
+Electronics and Communication|ec|embedded,vlsi,verilog,microcontroller,signal,matlab,communication
+Electrical and Electronics|ec|circuit,power,matlab,plc,machines,control,pcb
+Electronics and Instrumentation|ec|sensors,control,plc,scada,matlab,calibration,circuit
+Electronics and Telecommunication|ec|communication,signal,antenna,network,embedded,matlab,5g
+Medical Electronics / Biomedical|ec|sensors,signal,biomedical,matlab,embedded,safety,circuit
+Mechanical|me|autocad,solidworks,ansys,thermodynamics,manufacturing,cnc,quality
+Automobile|me|engine,vehicle,solidworks,ev,manufacturing,matlab,quality
+Aeronautical / Aerospace|me|aerodynamics,propulsion,ansys,catia,matlab,structures,cfd
+Mechatronics / Robotics|me|robotics,plc,arduino,matlab,control,sensors,python
+Industrial Engineering and Management|me|lean,six sigma,supply chain,quality,planning,excel,operations
+Marine|me|engine,ship,thermodynamics,maintenance,safety,hydraulics,welding
+Mining|pr|mining,geology,blasting,safety,surveying,ventilation,planning
+Metallurgy and Materials|pr|metallurgy,materials,casting,welding,testing,quality,corrosion
+Civil|cv|autocad,staad,revit,surveying,concrete,estimation,safety
+Environmental|cv|water,waste,pollution,autocad,safety,sustainability,gis
+Construction Technology|cv|estimation,planning,concrete,revit,safety,surveying,primavera
+Chemical|pr|process,thermodynamics,mass transfer,aspen,safety,matlab,quality
+Biotechnology|pr|biology,fermentation,genetics,bioinformatics,lab,quality,research
+Petroleum|pr|drilling,reservoir,geology,production,safety,process,matlab
+Polymer Science|pr|polymer,materials,processing,testing,quality,safety,chemistry
+Textile / Silk Technology|pr|textile,fibre,weaving,dyeing,quality,testing,production
+Agricultural|pr|irrigation,soil,machinery,food,gis,autocad,planning
+Other BE branch|it|project,design,testing,teamwork,communication,analysis,safety`.split('\n').forEach(r=>{const[n,c,s]=r.split('|');B[n]=['Graduate Engineer Trainee,'+n+' Engineer,Design Engineer,Project Engineer,Quality Engineer,Research Intern'+(c=='it'?',Software Developer,Data Analyst':''),C[c],s]});
+const contact={'Email address':/\S+@\S+\.\w+/,'Phone number':/(\d[\s-]?){10}/,'Skills section':/skills/i};
+const REQ={candidate:{...contact,'Work experience':/experience|employment/i,'Education':/education|degree|bachelor|master|diploma/i,'Achievements, responsibilities or certifications':/achievement|responsibilit|certifica|accomplish/i},
+student:{...contact,'BE or BTech degree':/\bB\.\s?E\b|\bBE\b|Bachelor of (Engineering|Technology)|B\.?\s?Tech/,'CGPA or percentage':/cgpa|sgpa|percentage|\d\s?%/i,'Projects section':/project/i}};
+function check(){const a=Object.entries(REQ[$('type').value]);$('req').innerHTML=a.map(([n,r])=>`<li>${r.test(resume)?'✅':'⬜'} ${n}</li>`).join('');return a.every(([,r])=>r.test(resume))}
+const src=()=>$('type').value=='student'?B:D;
+function fill(){const d=src()[$('cat').value],o=s=>list(s).map(x=>`<option value="${esc(x)}">`).join('');$('roles').innerHTML=o(d[0]);$('cos').innerHTML=o(d[1]);$('role').value=list(d[0])[0];$('co').value=list(d[1])[0]}
+function cats(){$('cat').innerHTML='';Object.keys(src()).forEach(k=>$('cat').add(new Option(k)));$('catl').textContent=$('type').value=='student'?'BE branch':'Field';fill();check()}
+const pass=()=>$('pass').textContent=`Interview pass: ${$('type').selectedOptions[0].text}, ${$('role').value} at ${$('co').value}, ${$('round').value} round in ${$('lang').value}`;
+Object.keys(L).forEach(k=>$('lang').add(new Option(k)));
+$('cat').onchange=fill;$('type').onchange=cats;cats();pass();
+document.addEventListener('input',pass);document.addEventListener('change',pass);
+const has=(t,s)=>new RegExp('(^|[^a-z])'+s.replace(/[+]/g,'\\+')+'($|[^a-z])','i').test(t);
+const skills=()=>list(src()[$('cat').value][2]);
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('rs').textContent='Reading resume…';resume='';
+try{if(/\.pdf$/i.test(f.name)){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const p=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;for(let n=1;n<=p.numPages;n++)resume+=(await(await p.getPage(n)).getTextContent()).items.map(x=>x.str).join(' ')+' '}
+else if(/\.docx$/i.test(f.name))resume=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;else resume=await f.text();
+const s=skills().filter(k=>has(resume,k));$('rs').textContent=!resume.trim()?'No text found. Try a text-based PDF or DOCX.':s.length?'Skills found: '+s.join(', ')+'. Start the interview to be asked about them.':'Resume read, but no listed skills matched this field.';check()}
+catch(x){$('rs').textContent='Could not read that file. Check your connection or try a TXT copy.';check()}};
+function bubble(t,me){const d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=t;$('chat').append(d);$('chat').scrollTop=1e6}
+function speak(t){if(!$('voice').checked||!window.speechSynthesis)return;speechSynthesis.cancel();
+const code=L[$('lang').value][0],all=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').startsWith(code.slice(0,2)));
+const male=all.find(v=>!/female/i.test(v.name)&&/male|prabhat|madhur|gagan|mohan|valluvar|midhun|ravi|hemant|david|mark|daniel|rishi/i.test(v.name));
+const u=new SpeechSynthesisUtterance(t),v=male||all[0];u.lang=code;if(v)u.voice=v;u.pitch=+$('pitch').value*(male?1:.8);
+$('note').textContent=male?'Voice: '+male.name:v?'No male voice found for this language, so the default voice is used.':'This device may not have a voice for this language. Try Microsoft Edge.';
+u.onstart=()=>$('bars').classList.add('talk');u.onend=u.onerror=()=>$('bars').classList.remove('talk');speechSynthesis.speak(u)}
+let live=false,blocked=false,strikes=0,tick;
+function ask(){bubble(qs[i].q);speak(qs[i].q);let left=+$('time').value;clearInterval(tick);tick=setInterval(()=>{$('clock').textContent=`Question ${i+1} of ${qs.length}: ${left}s left`;if(left--<=0)next()},1000)}
+function next(){if(!qs[i])return;const a=$('ans').value.trim()||'(no answer)';rec&&rec.stop();bubble(a,1);log.push({...qs[i],a});$('ans').value='';i++;qs[i]?ask():finish()}
+const full=()=>document.documentElement.requestFullscreen?.().catch(()=>{});
+function strike(){if(!live||blocked)return;blocked=true;strikes++;window.speechSynthesis&&speechSynthesis.cancel();rec&&rec.stop();if(strikes>=3){bubble('Interview ended: you left the screen 3 times.');finish();return}$('why').textContent=`Warning ${strikes} of 3. 10 points are deducted each time.`;$('lock').style.display='grid'}
+document.addEventListener('visibilitychange',()=>document.hidden&&strike());window.addEventListener('blur',strike);
+document.addEventListener('fullscreenchange',()=>!document.fullscreenElement&&strike());
+['copy','cut','paste','drop','contextmenu'].forEach(t=>document.addEventListener(t,e=>live&&e.preventDefault()));
+$('back').onclick=()=>{full();blocked=false;$('lock').style.display='none'};
+function stopCam(){clearInterval(timer);stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('vid').style.display='none'}
+async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:true});$('vid').srcObject=stream;$('vid').style.display='block';
+const c=document.createElement('canvas');c.width=32;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});last=null;
+timer=setInterval(()=>{if(!$('vid').videoWidth)return;x.drawImage($('vid'),0,0,32,24);const p=x.getImageData(0,0,32,24).data,g=[];for(let k=0;k<p.length;k+=4)g.push((p[k]+p[k+1]+p[k+2])/3);
+const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;cam.n++;if(avg(g)<60)cam.dark++;if(last&&avg(g.map((v,k)=>Math.abs(v-last[k])))>14)cam.move++;last=g},1000)}
+catch(e){$('note').textContent='Camera unavailable. Allow access, or open the page on localhost or https.'}}
+$('start').onclick=async()=>{if(!check()){$('note').textContent='Upload a resume that meets every requirement first.';$('req').scrollIntoView({block:'center'});return}
+live=false;clearInterval(tick);stopCam();full();
+const l=L[$('lang').value],r=$('role').value||'candidate',c=$('co').value||'our company',all=skills();
+const q=(t,type,k)=>({q:t.replace('{r}',r).replace('{c}',c).replace('{s}',k),type,k});
+const sq=[...all.filter(k=>has(resume,k)),...all.filter(k=>!has(resume,k))].map(k=>q(l[2],'skill',k));
+const hard=q(l[3],'challenge'),why=q(l[4],'why',c),sw=q(l[5],'hr'),five=q(l[6],'hr'),proj=$('type').value=='student'?[q(l[7],'challenge')]:[],round=$('round').value;
+const pool=round=='Technical'?[...proj,...sq]:round=='HR'?[why,sw,five,hard,...proj,...sq]:[sq[0],...proj,sq[1],hard,why,sw,five,...sq.slice(2)];
+qs=[q(l[1],'intro'),...pool].slice(0,+$('count').value);
+i=0;log=[];strikes=0;blocked=false;cam={n:0,dark:0,move:0};$('chat').innerHTML=$('report').innerHTML=$('ans').value='';
+try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){}
+if($('cam').checked)await startCam();live=true;ask()};
+$('send').onclick=()=>$('ans').value.trim()&&next();
+$('rep').onclick=()=>qs[i]&&speak(qs[i].q);
+$('mic').onclick=()=>{if(rec){rec.stop();return}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$('note').textContent='Speech input needs Chrome or Edge. You can type instead.';return}
+window.speechSynthesis&&speechSynthesis.cancel();rec=new R();rec.lang=L[$('lang').value][0];rec.continuous=true;
+rec.onresult=e=>{for(let k=e.resultIndex;k<e.results.length;k++)if(e.results[k].isFinal)$('ans').value+=e.results[k][0].transcript+' '};
+rec.onerror=e=>$('note').textContent='Microphone problem: '+e.error;rec.onend=()=>{rec=null;$('mic').textContent='Speak'};rec.start();$('mic').textContent='Stop speaking'};
+function review(x){const en=$('lang').value=='English';if(x.a=='(no answer)')return{sc:{Content:0,Relevance:0,Communication:0,...(en&&{Structure:0})},bad:['No answer given.'],fix:['Say what you know, even briefly.']};const n=x.a.split(/\s+/).length,bad=[],fix=[];let content=Math.min(100,n*1.7),rel=70,str=70,com=90;
+if(n<+$('strict').value){bad.push(`Too short (${n} words).`);fix.push('Aim for 60 to 120 words with one concrete example.')}
+if(n>180){bad.push('Too long to hold attention.');fix.push('Cut to your two strongest points.');com-=20}
+if(x.k){const hit=x.a.toLowerCase().includes(x.k.toLowerCase());rel=hit?95:40;if(!hit){bad.push(`Did not mention ${x.k}.`);fix.push(`Name ${x.k} and say exactly what you did with it.`)}}
+if(!/\d/.test(x.a)){content-=15;bad.push('No numbers to show impact.');fix.push('Add a figure: time saved, users, marks or percentage.')}
+if(en){const f=(x.a.match(/\b(um|uh|basically|actually|like i said|you know|kind of)\b/gi)||[]).length;if(f){com-=f*8;bad.push(f+' filler word(s).');fix.push('Pause silently instead of using fillers.')}
+if(/challenge|skill/.test(x.type)){const hits=[/when|during|while/i,/\bI (built|made|led|created|used|fixed|designed|solved|wrote|managed|analy[sz]ed)/i,/result|improv|reduc|increas|achiev|so that/i].filter(r=>r.test(x.a)).length;str=30+hits*23;if(hits<3){bad.push('Story structure is incomplete.');fix.push('Use STAR: situation, task, your action, result.')}}}
+const sc={Content:Math.max(0,content),Relevance:rel,Communication:Math.max(0,com)};if(en)sc.Structure=str;return{sc,bad,fix}}
+const load=()=>{try{return JSON.parse(localStorage.getItem('sdh'))||[]}catch(e){return[]}};
+const meter=(k,v)=>`<p>${k}: ${v}/100</p><div class="bar"><span style="width:${v}%"></span></div>`;
+function finish(){live=false;clearInterval(tick);$('lock').style.display='none';$('clock').textContent='';document.fullscreenElement&&document.exitFullscreen();stopCam();window.speechSynthesis&&speechSynthesis.cancel();rec&&rec.stop();if(!log.length){qs=[];$('report').textContent='Interview ended with no answers. Press Start to try again.';return}
+const R=log.map(review),avg={};Object.keys(R[0].sc).forEach(k=>avg[k]=Math.round(R.reduce((s,r)=>s+r.sc[k],0)/R.length));
+let total=Math.round(Object.values(avg).reduce((a,b)=>a+b)/Object.keys(avg).length*log.length/qs.length);total=Math.max(0,total-10*strikes);
+let camText='';if(cam.n){camText=`<h3>Camera</h3><p>${cam.dark/cam.n>.3?'Your picture was often dark. Face a window or lamp.':'Lighting was fine.'} ${cam.move/cam.n>.25?'You moved a lot. Sit back and keep your shoulders steady.':'You stayed steady.'} Check for yourself that you look into the lens.</p>`}
+const h=load();h.push({total,role:$('role').value});try{localStorage.setItem('sdh',JSON.stringify(h.slice(-12)))}catch(e){}
+$('report').innerHTML=`<h3>Score: ${total}/100 (${log.length} of ${qs.length} answered)</h3>`+Object.entries(avg).map(a=>meter(...a)).join('')+camText+`<h3>Integrity</h3><p>${strikes?`Left the interview screen ${strikes} time(s): ${10*strikes} points deducted.`:'Stayed on the interview screen.'}</p><h3>Mistakes and improvements</h3>`+log.map((x,n)=>`<details open><summary>${esc(x.q)}</summary><p><em>${esc(x.a)}</em></p><p><b>Mistakes:</b> ${R[n].bad.map(esc).join(' ')||'None detected.'}</p><p><b>Improve:</b> ${R[n].fix.map(esc).join(' ')||'Keep this approach.'}</p></details>`).join('');
+qs=[];dash();$('dash').scrollIntoView({behavior:'smooth'})}
+function dash(){const h=load(),s=h.map(x=>+x.total||0);$('dash').innerHTML=h.length?`<div class="stats"><div><b>${h.length}</b>sessions</div><div><b>${Math.round(s.reduce((a,b)=>a+b)/s.length)}</b>average</div><div><b>${Math.max(...s)}</b>best</div></div><div class="hist">${h.map(x=>`<span style="height:${+x.total}%" title="${esc(x.role)}: ${+x.total}"></span>`).join('')}</div>`:'<p>Finish one interview to see your scores here.</p>'}
+$('end').onclick=finish;$('clear').onclick=()=>{try{localStorage.removeItem('sdh')}catch(e){}$('report').innerHTML='';dash()};dash();
+window.speechSynthesis&&speechSynthesis.getVoices();
+</script></body></html>
